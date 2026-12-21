@@ -1,0 +1,5 @@
+.env
+__pycache__/
+data/hanzi.db
+data/tts_cache/
+.venv/

@@ -1,0 +1,7 @@
+{
+  "_about": "Start and end (seconds) of each dialogue line in dialogue1-4.mp3, the textbook recordings. Each recording opens with a short spoken title, which is skipped. Found from the pauses between speakers; adjust a number here if a line is cut short.",
+  "1": [[11.44, 13.47], [13.70, 15.63], [16.24, 18.21], [18.88, 21.00]],
+  "2": [[12.44, 16.21], [17.06, 19.13], [19.84, 21.91], [22.56, 25.77]],
+  "3": [[10.84, 13.31], [14.00, 18.55], [19.16, 22.87], [23.64, 25.31]],
+  "4": [[11.80, 14.49], [15.32, 18.85], [19.50, 24.29], [24.98, 27.87], [28.34, 29.30]]
+}

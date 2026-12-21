@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hanzi — AI Mandarin Tutor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Instrument+Serif:ital@0;1&family=Work+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-avatar">
+        <svg viewBox="0 0 28 36" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="0" width="8" height="15" rx="3" fill="#8a5a33" />
+          <rect x="9" y="13" width="10" height="5" rx="1.5" fill="#c9c9c9" />
+          <path d="M9,18 L19,18 L15,34.5 Q14,36.5 13,34.5 Z" fill="var(--brush)" />
+        </svg>
+      </div>
+      <div>
+        <div class="brand-word">Hanzi</div>
+        <small>AI Mandarin Tutor</small>
+      </div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="chatbot">Chatbot</button>
+      <button class="tab" data-tab="character">Character</button>
+      <button class="tab" data-tab="quiz">Quiz</button>
+      <button class="tab" data-tab="game">Game</button>
+      <button class="tab" data-tab="progress">Progress</button>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn" id="theme-toggle" title="Toggle light / dark">◐</button>
+    </div>
+  </div>
+
+  <div class="layout" id="layout">
+    <!-- CHAT PANEL -->
+    <div class="panel-chat">
+      <div class="chat-header">
+        <span class="chapter-badge">● Chapter 1 · 你好</span>
+        <h1>Chat with <em>Hanzi</em></h1>
+        <p>Ask to be taught a word, quizzed, or to practise your tones — watch the brush do it on screen.</p>
+      </div>
+      <div class="chat-log" id="chat-log"></div>
+      <div class="chat-footer">
+        <div class="suggest-row">
+          <button class="chip-btn dark" data-say="Teach me how to write 你好吗">▶ Teach me 你好吗</button>
+          <button class="chip-btn" data-say="Help me practise the tones of 谢谢">Practise tones</button>
+          <button class="chip-btn" data-say="Quiz me on Chapter 1">Quiz me</button>
+          <button class="chip-btn" data-say="Let's play a game">Play a game</button>
+        </div>
+        <div class="input-row">
+          <input id="chat-input" type="text" maxlength="500" placeholder="Ask anything about Chapter 1 — English, Malay or pinyin" />
+          <button id="chat-send">Send</button>
+        </div>
+        <div class="hint">
+          <span class="ai-dot" id="ai-dot"></span><span id="ai-status">Checking AI…</span>
+          <div class="mode-toggle" role="group" aria-label="How Hanzi works">
+            <button class="mode-btn" data-mode="fast" title="One AI call plans the actions — quick and cheap">⚡ Fast</button>
+            <button class="mode-btn" data-mode="agent" title="The AI looks at the screen after every step and decides the next one — slower, uses more AI calls">🧠 Agent</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOOL PANEL -->
+    <div class="panel-tool">
+
+      <!-- CHARACTER VIEW -->
+      <div class="tool-view" id="view-character">
+        <div class="char-toolbar">
+          <h2>Whiteboard</h2>
+          <label>Speed
+            <select class="speed" id="speed-select">
+              <option value="1.6">Slow</option>
+              <option value="1" selected>Normal</option>
+              <option value="0.55">Fast</option>
+            </select>
+          </label>
+          <button class="replay-btn" id="replay-btn">↺ Replay</button>
+        </div>
+        <div class="char-board" id="char-board">
+          <div class="board-empty" id="board-empty">Pick a word below or ask Hanzi to teach you one — it will be written here stroke by stroke.</div>
+        </div>
+
+        <div class="practice" id="practice">
+          <div class="practice-head">
+            <h3>Pronunciation practice</h3>
+            <select class="word-select" id="practice-word" aria-label="Word to practise"></select>
+            <button class="replay-btn" id="pw-draw">Write it</button>
+          </div>
+          <div class="practice-main">
+            <div class="pw-word">
+              <span class="pw-ch cjk" id="pw-ch"></span>
+              <span class="pw-py" id="pw-py"></span>
+            </div>
+            <div class="pw-btns">
+              <button class="btn ghost small" id="pw-listen">▶ Listen</button>
+              <button class="btn ghost small" id="pw-slow">▶ Slow</button>
+              <button class="btn rec small" id="pw-record">● Record</button>
+            </div>
+          </div>
+          <div class="pw-status" id="pw-status">Press Listen, then Record and say the word. Hanzi compares your pitch with the native audio.</div>
+          <div class="pitch-area">
+            <div class="pitch-chart-wrap" id="pitch-wrap">
+              <div class="chart-legend">
+                <span><i class="legend-swatch" style="background:var(--series-1)"></i>Native speaker</span>
+                <span><i class="legend-swatch" style="background:var(--series-2)"></i>You</span>
+              </div>
+              <svg id="pitch-chart" role="img" aria-label="Pitch contour chart"></svg>
+              <div class="chart-tip" id="pitch-tip"></div>
+            </div>
+            <div class="pw-result" id="pw-result"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUIZ VIEW -->
+      <div class="tool-view" id="view-quiz">
+        <div class="view-head">
+          <h2 class="view-title">Quiz</h2>
+          <span class="source-tag" id="quiz-source"></span>
+          <label class="quiz-script-label">Show
+            <select class="speed" id="quiz-script" title="How Chinese is shown in the quiz">
+              <option value="auto">Auto (by progress)</option>
+              <option value="pinyin">Pinyin</option>
+              <option value="both">Pinyin + 汉字</option>
+              <option value="hanzi">汉字 only</option>
+            </select>
+          </label>
+          <button class="btn small" id="quiz-new">New quiz</button>
+        </div>
+        <div class="quiz-wrap" id="quiz-wrap"></div>
+      </div>
+
+      <!-- GAME VIEW -->
+      <div class="tool-view" id="view-game">
+        <div class="view-head">
+          <h2 class="view-title">Game</h2>
+          <div class="gmode-toggle" role="group" aria-label="Game">
+            <button class="gmode-btn" data-gmode="talk">💬 Talk</button>
+            <button class="gmode-btn" data-gmode="match">🧩 Match words</button>
+          </div>
+        </div>
+        <div class="talk-wrap" id="game-talk" hidden></div>
+        <div class="game-wrap" id="game-match" hidden>
+          <div class="game-stats">
+            <div>Score <b id="game-score">0</b></div>
+            <div>Streak <b id="game-streak">0</b></div>
+            <button class="game-reset" id="game-reset">↺ New round</button>
+          </div>
+          <div class="game-cols">
+            <div class="game-col" id="game-chars"><h3>Characters</h3></div>
+            <div class="game-col" id="game-meanings"><h3>Meanings</h3></div>
+          </div>
+          <div class="mistakes" id="game-mistakes"><b>Mistakes:</b> none yet</div>
+        </div>
+      </div>
+
+      <!-- PROGRESS VIEW -->
+      <div class="tool-view" id="view-progress">
+        <div class="view-head">
+          <h2 class="view-title">Your progress</h2>
+          <div class="student-row">
+            <label for="student-name">Student</label>
+            <input id="student-name" maxlength="40" />
+          </div>
+        </div>
+        <div class="progress-wrap" id="progress-wrap"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="hanzi-cursor">
+    <svg class="brush-icon" width="28" height="36" viewBox="0 0 28 36" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="0" width="8" height="15" rx="3" fill="#8a5a33" />
+      <rect x="9" y="13" width="10" height="5" rx="1.5" fill="#c9c9c9" />
+      <path d="M9,18 L19,18 L15,34.5 Q14,36.5 13,34.5 Z" fill="var(--brush)" />
+    </svg>
+    <div class="tag">Hanzi</div>
+  </div>
+
+<script>window.VOCAB = {{ vocab|tojson }};</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+<script src="{{ url_for('static', filename='tone.js') }}"></script>
+<script src="{{ url_for('static', filename='progress.js') }}"></script>
+<script src="{{ url_for('static', filename='cartoon.js') }}"></script>
+<script src="{{ url_for('static', filename='talk.js') }}"></script>
+<script src="{{ url_for('static', filename='agent.js') }}"></script>
+</body>
+</html>
